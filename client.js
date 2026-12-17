@@ -66,7 +66,7 @@ window.__ModuleLoader__.load({
       }
       return healed;
     }
-    const VERSION = '1.2.3';
+    const VERSION = '1.2.4';
 
     /* ------------------------------------------------------------------ *
      * 名单：先在侧栏里按标签认出这组行，再把它所在容器的所有行都算上
@@ -189,20 +189,33 @@ window.__ModuleLoader__.load({
      */
     function findTargets() {
       const targets = [];
-      for (const selector of PANEL_ROOTS) {
-        const root = document.querySelector(selector);
-        if (root === null) continue;
-        targets.push(...collectPanel(root));
+      for (const group of PANEL_ROOT_GROUPS) {
+        const root = pickRoot(group);
+        if (root !== null) targets.push(...collectPanel(root));
       }
       return targets;
     }
 
+    function pickRoot(selectors) {
+      for (const selector of selectors) {
+        const root = document.querySelector(selector);
+        if (root !== null) return root;
+      }
+      return null;
+    }
+
     /**
      * 参与坍塌的面板根节点：左侧栏、右侧编辑区、中间列（标题栏+标签行+会话区）。
-     * `data-dsh-center-col` 是 better-sidebar 给中间列打的标记；没装它时退回
-     * 「包含 shell.overlay 的那个外壳列」。
+     * 每组按顺序取第一个存在的选择器；不依赖 better-sidebar：
+     *   - 左：[data-dsh-sidebar-root]（DSH 自带）
+     *   - 右：[data-dsh-better-sidebar]（装了 better-sidebar 时）→ [data-rightbar-col]（DSH 布局自带）
+     *   - 中：[data-dsh-center-col]（better-sidebar 标记）→ [data-slot="main"]（DSH 主插槽出口）
      */
-    const PANEL_ROOTS = ['[data-dsh-sidebar-root]', '[data-dsh-better-sidebar]', '[data-dsh-center-col]'];
+    const PANEL_ROOT_GROUPS = [
+      ['[data-dsh-sidebar-root]'],
+      ['[data-dsh-better-sidebar]', '[data-rightbar-col]'],
+      ['[data-dsh-center-col]', '[data-slot="main"]'],
+    ];
 
     function collectPanel(root) {
 
@@ -638,7 +651,7 @@ window.__ModuleLoader__.load({
           window.setTimeout(() => {
             const started = Date.now();
             // 两条独立信号：生成中的「停止」按钮，或聊天区文字开始变长（流式输出）。
-            const column = document.querySelector('[data-dsh-center-col]');
+            const column = document.querySelector('[data-dsh-center-col]') ?? document.querySelector('[data-conversation-region="chat"]');
             const baseline = column === null ? 0 : (column.innerText || '').length;
             if (autoDebug) pill.show('等待回复中…（有回复就重建）', 8000);
             watchTimer = window.setInterval(() => {
@@ -1001,7 +1014,7 @@ window.__ModuleLoader__.load({
           const onDoubleClick = (event) => {
             const node = event.target;
             if (!(node instanceof Element)) return;
-            if (node.closest('[data-dsh-sidebar-root], [data-dsh-better-sidebar]') === null) return;
+            if (node.closest('[data-dsh-sidebar-root], [data-dsh-better-sidebar], [data-rightbar-col]') === null) return;
             if (node.closest(INTERACTIVE) !== null) return;
             playFear();
           };

@@ -5,7 +5,7 @@
 >
 > **纯搞怪插件，仅供娱乐。不联网、不上传、不收集任何数据、不调用任何模型。**
 
-上架版：**1.2.0**。存档在 [`../dsh-i-hao-hai-pa-versions/1.2.0/`](../dsh-i-hao-hai-pa-versions/1.2.0)。
+当前版本：**1.2.4**（1.2.4 起面板根带 DSH 原生回退选择器，不依赖 better-sidebar）。上架版：**1.2.0**，存档在 [`../dsh-i-hao-hai-pa-versions/1.2.0/`](../dsh-i-hao-hai-pa-versions/1.2.0)。
 
 ## 会塌哪些地方
 
@@ -14,8 +14,8 @@
 | 面板 | 根节点 |
 |---|---|
 | 左侧栏 | `[data-dsh-sidebar-root]` |
-| 右侧编辑区 | `[data-dsh-better-sidebar]` |
-| 中间列（标题栏 + 标签行 + 消息流 + 输入框） | `[data-dsh-center-col]` |
+| 右侧编辑区 | `[data-dsh-better-sidebar]`，没装 better-sidebar 时用 DSH 自带的 `[data-rightbar-col]` |
+| 中间列（标题栏 + 标签行 + 消息流 + 输入框） | `[data-dsh-center-col]`，没装 better-sidebar 时用 `[data-slot="main"]` |
 
 **不枚举任何具体入口**：矮的元素本身就是一块，高于 64px 的容器继续拆，超过 200px 一律拆开，
 `display: contents` 的包裹层展开后继续往下找。

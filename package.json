@@ -1,6 +1,6 @@
 {
   "name": "dsh-i-hao-hai-pa",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "type": "module",
   "description": "When a user yells at DSH, the whole interface drops to pieces, trembles, and floats back up.",
   "keywords": [
